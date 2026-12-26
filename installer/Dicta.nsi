@@ -40,6 +40,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !include MUI2.nsh
 !include FileFunc.nsh
 !include LogicLib.nsh
+!include WinMessages.nsh
 
 !define MUI_ICON "${NSISDIR}\Contrib\Graphics\Icons\modern-install.ico"
 !define MUI_UNICON "${NSISDIR}\Contrib\Graphics\Icons\modern-uninstall.ico"
@@ -79,7 +80,20 @@ Function .onInit
   ${GetParameters} $R0
 FunctionEnd
 
+; Always install into a folder named "Dicta" so uninstall can never wipe a shared folder
+; (e.g. if the user picked Documents).
+Function .onVerifyInstDir
+FunctionEnd
+
+Function EnsureDictaSubdir
+  ${GetFileName} $INSTDIR $R9
+  ${If} $R9 != "Dicta"
+    StrCpy $INSTDIR "$INSTDIR\Dicta"
+  ${EndIf}
+FunctionEnd
+
 Section "Install"
+  Call EnsureDictaSubdir
   ; Stop a running instance so files can be replaced.
   nsExec::Exec 'taskkill /F /IM ${EXE}'
   Sleep 600
@@ -146,5 +160,12 @@ Section "Uninstall"
     RMDir /r "$LOCALAPPDATA\Dicta"
   ${EndIf}
 
-  RMDir /r "$INSTDIR"
+  ; Safety: only remove the whole folder if it is the dedicated "Dicta" folder.
+  ${GetFileName} $INSTDIR $R9
+  ${If} $R9 == "Dicta"
+    RMDir /r "$INSTDIR"
+  ${Else}
+    Delete "$INSTDIR\Uninstall.exe"
+    Delete "$INSTDIR\${EXE}"
+  ${EndIf}
 SectionEnd

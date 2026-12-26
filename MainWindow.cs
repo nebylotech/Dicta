@@ -428,7 +428,7 @@ public sealed class MainWindow : Window
                 ? ""
                 : result.Language.ToUpperInvariant();
 
-            AppLog.Write("Whisper", $"[{langBadge}] ({sw.ElapsedMilliseconds}ms) {result.Text}");
+            AppLog.Write("Whisper", $"[{langBadge}] ({sw.ElapsedMilliseconds}ms, {result.Text.Length} chars)");
 
             _phase = DictationPhase.Typing;
             _noticeCts?.Cancel();
